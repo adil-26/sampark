@@ -1,6 +1,7 @@
 "use client";
 
-import { ListChecks, CalendarDays, Compass, FileText, StickyNote } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ListChecks, CalendarDays, Compass, FileText, StickyNote, ChevronDown, Check } from "lucide-react";
 import ClockWidget from "@/components/dashboard/ClockWidget";
 import StatCard from "@/components/dashboard/StatCard";
 import ProjectsOverview from "@/components/dashboard/ProjectsOverview";
@@ -13,6 +14,23 @@ import ProjectTimeline from "@/components/dashboard/ProjectTimeline";
 import EventsList from "@/components/dashboard/EventsList";
 import TodoWidget from "@/components/dashboard/TodoWidget";
 import AnnouncementWidget from "@/components/dashboard/AnnouncementWidget";
+
+type DashboardRange = "today" | "last_7_days" | "last_30_days" | "this_month" | "this_year";
+type DashboardVariant = "executive" | "sales" | "support" | "projects";
+
+type VariantConfig = {
+  label: string;
+  openTasks: number;
+  events: number;
+  due: string;
+};
+
+const VARIANTS: Record<DashboardVariant, VariantConfig> = {
+  executive: { label: "Executive Dashboard", openTasks: 46, events: 1, due: "$8,616.00" },
+  sales: { label: "Sales Dashboard", openTasks: 39, events: 4, due: "$12,430.00" },
+  support: { label: "Support Dashboard", openTasks: 52, events: 2, due: "$5,980.00" },
+  projects: { label: "Project Dashboard", openTasks: 61, events: 3, due: "$9,720.00" },
+};
 
 function OpenProjectsWidget() {
   const rows = [
@@ -66,19 +84,92 @@ function StickyNoteWidget() {
 }
 
 export default function DashboardPage() {
+  const [range, setRange] = useState<DashboardRange>("this_month");
+  const [variant, setVariant] = useState<DashboardVariant>("executive");
+  const [openMenu, setOpenMenu] = useState(false);
+
+  const current = useMemo(() => VARIANTS[variant], [variant]);
+
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          className="relative"
+          onMouseEnter={() => setOpenMenu(true)}
+          onMouseLeave={() => setOpenMenu(false)}
+        >
+          <button
+            type="button"
+            onClick={() => setOpenMenu((prev) => !prev)}
+            className="inline-flex items-center gap-2 rounded border border-[var(--border)] bg-white px-3 py-2 text-sm font-medium text-[#334457]"
+          >
+            {current.label}
+            <ChevronDown size={14} className={openMenu ? "rotate-180 transition-transform" : "transition-transform"} />
+          </button>
+          {openMenu ? (
+            <div className="absolute z-20 mt-1 w-56 rounded border border-[var(--border)] bg-white p-1 shadow-sm">
+              {(Object.keys(VARIANTS) as DashboardVariant[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => {
+                    setVariant(key);
+                    setOpenMenu(false);
+                  }}
+                  className="flex w-full items-center justify-between rounded px-2 py-1.5 text-left text-sm text-[#607183] hover:bg-[#f4f7fb]"
+                >
+                  {VARIANTS[key].label}
+                  {variant === key ? <Check size={14} className="text-[#3f8cff]" /> : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {(Object.keys(VARIANTS) as DashboardVariant[]).map((key) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setVariant(key)}
+              className={`rounded px-3 py-1.5 text-sm ${
+                variant === key
+                  ? "bg-[#334457] text-white"
+                  : "border border-[var(--border)] bg-white text-[#607183]"
+              }`}
+            >
+              {VARIANTS[key].label.replace(" Dashboard", "")}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative">
+          <select
+            value={range}
+            onChange={(e) => setRange(e.target.value as DashboardRange)}
+            className="appearance-none rounded border border-[var(--border)] bg-white py-2 pl-3 pr-8 text-sm text-[#607183]"
+          >
+            <option value="today">Today</option>
+            <option value="last_7_days">Last 7 Days</option>
+            <option value="last_30_days">Last 30 Days</option>
+            <option value="this_month">This Month</option>
+            <option value="this_year">This Year</option>
+          </select>
+          <ChevronDown size={14} className="pointer-events-none absolute right-2 top-2.5 text-[#8fa0b1]" />
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
         <ClockWidget />
-        <StatCard icon={ListChecks} value={46} label="My open tasks" iconBgClass="bg-[#3f9df5]" />
-        <StatCard icon={CalendarDays} value={1} label="Events today" iconBgClass="bg-[#646d81]" />
-        <StatCard icon={Compass} value="$8,616.00" label="Due" iconBgClass="bg-[#ef3d7a]" />
+        <StatCard icon={ListChecks} value={current.openTasks} label="My open tasks" iconBgClass="bg-[#3f9df5]" />
+        <StatCard icon={CalendarDays} value={current.events} label="Events today" iconBgClass="bg-[#646d81]" />
+        <StatCard icon={Compass} value={current.due} label="Due" iconBgClass="bg-[#ef3d7a]" />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <ProjectsOverview />
         <InvoiceOverview />
-        <IncomeExpenses />
+        <IncomeExpenses range={range} dashboardVariant={variant} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
@@ -87,7 +178,7 @@ export default function DashboardPage() {
           <TeamMembers />
           <AnnouncementWidget />
         </div>
-        <TicketStatus />
+        <TicketStatus range={range} dashboardVariant={variant} />
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.25fr_1.25fr_1.1fr]">

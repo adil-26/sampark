@@ -1,18 +1,45 @@
 import { Ticket } from "lucide-react";
 
-const left = [
-  { label: "New", value: 21, color: "#e8ac24" },
-  { label: "Open", value: 39, color: "#ef4d6d" },
-  { label: "Closed", value: 69, color: "#4f74e6" },
-];
+type DashboardRange = "today" | "last_7_days" | "last_30_days" | "this_month" | "this_year";
+type DashboardVariant = "executive" | "sales" | "support" | "projects";
 
-const right = [
-  { label: "General Support", value: 16 },
-  { label: "Bug Reports", value: 25 },
-  { label: "Sales Inquiry", value: 19 },
-];
+type TicketView = {
+  newCount: number;
+  openCount: number;
+  closedCount: number;
+  categories: [number, number, number];
+  bars: number[];
+};
 
-export default function TicketStatus() {
+const VIEWS: Record<DashboardRange, TicketView> = {
+  today: { newCount: 4, openCount: 11, closedCount: 18, categories: [3, 6, 5], bars: [8, 12, 9, 15, 7, 10, 13, 11, 9, 14, 8, 10, 12, 9, 11, 13] },
+  last_7_days: { newCount: 12, openCount: 25, closedCount: 38, categories: [8, 14, 11], bars: [18, 25, 22, 31, 24, 19, 28, 33, 29, 24, 31, 27, 23, 26, 30, 35] },
+  last_30_days: { newCount: 21, openCount: 39, closedCount: 69, categories: [16, 25, 19], bars: [20, 45, 30, 25, 40, 37, 29, 43, 34, 47, 22, 40, 33, 31, 45, 26] },
+  this_month: { newCount: 26, openCount: 42, closedCount: 74, categories: [18, 27, 21], bars: [24, 38, 36, 29, 41, 45, 33, 39, 43, 48, 37, 46, 34, 40, 47, 44] },
+  this_year: { newCount: 114, openCount: 229, closedCount: 501, categories: [89, 133, 121], bars: [28, 34, 39, 44, 41, 48, 45, 53, 49, 55, 52, 60, 58, 61, 63, 67] },
+};
+
+export default function TicketStatus({
+  range = "this_month",
+  dashboardVariant = "executive",
+}: {
+  range?: DashboardRange;
+  dashboardVariant?: DashboardVariant;
+}) {
+  const view = VIEWS[range];
+
+  const left = [
+    { label: "New", value: view.newCount, color: "#e8ac24" },
+    { label: "Open", value: view.openCount, color: "#ef4d6d" },
+    { label: "Closed", value: view.closedCount, color: "#4f74e6" },
+  ];
+
+  const right = [
+    { label: "General Support", value: view.categories[0] },
+    { label: "Bug Reports", value: view.categories[1] },
+    { label: "Sales Inquiry", value: view.categories[2] },
+  ];
+
   return (
     <div className="card p-4">
       <h3 className="section-title mb-4">
@@ -41,11 +68,19 @@ export default function TicketStatus() {
         </div>
       </div>
 
-      <p className="mt-3 text-sm text-[#7f8d9c]">New tickets in last 30 days</p>
+      <p className="mt-3 text-sm text-[#7f8d9c]">Ticket trend</p>
       <div className="mt-2 flex h-16 items-end gap-2">
-        {[20, 45, 30, 25, 40, 37, 29, 43, 34, 47, 22, 40, 33, 31, 45, 26].map((h, idx) => (
-          <span key={idx} className="w-2 rounded-t bg-[#18b588]" style={{ height: `${h}px` }} />
-        ))}
+        {view.bars.map((h, idx) => {
+          const barColor =
+            dashboardVariant === "sales"
+              ? "#3f8cff"
+              : dashboardVariant === "support"
+                ? "#ef4d6d"
+                : dashboardVariant === "projects"
+                  ? "#f0b33c"
+                  : "#18b588";
+          return <span key={idx} className="w-2 rounded-t" style={{ height: `${h}px`, backgroundColor: barColor }} />;
+        })}
       </div>
     </div>
   );
