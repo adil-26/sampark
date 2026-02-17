@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/Sidebar";
 import Topbar from "@/components/Topbar";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: "RISE Dashboard",
@@ -10,26 +13,20 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html lang="en">
-      <head>
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body>
+      <body className={inter.variable}>
         <Topbar />
         <Sidebar />
         <main
           style={{
             marginLeft: "var(--sidebar-width)",
             marginTop: "var(--topbar-height)",
-            padding: "20px",
             minHeight: "calc(100vh - var(--topbar-height))",
+            padding: "18px",
           }}
         >
           {children}

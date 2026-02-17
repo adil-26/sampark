@@ -1,31 +1,22 @@
-import { LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 
-interface StatCardProps {
-    icon: LucideIcon;
-    value: string | number;
-    label: string;
-    color: string;
-    bgGradient: string;
-}
+type StatCardProps = {
+  icon: LucideIcon;
+  value: string | number;
+  label: string;
+  iconBgClass: string;
+};
 
-export default function StatCard({
-    icon: Icon,
-    value,
-    label,
-    color,
-}: StatCardProps) {
-    return (
-        <div className="card flex items-center gap-5 py-4 px-6 h-full">
-            <div
-                className="w-10 h-10 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: `${color}15` }}
-            >
-                <Icon size={18} style={{ color: color }} />
-            </div>
-            <div className="flex-1 flex flex-col items-center">
-                <p className="text-2xl font-bold text-gray-700 leading-tight">{value}</p>
-                <p className="text-[11px] text-gray-500 font-medium">{label}</p>
-            </div>
-        </div>
-    );
+export default function StatCard({ icon: Icon, value, label, iconBgClass }: StatCardProps) {
+  return (
+    <div className="card flex items-center justify-between p-4">
+      <div className={`flex h-10 w-10 items-center justify-center rounded ${iconBgClass}`}>
+        <Icon size={18} className="text-white" />
+      </div>
+      <div className="text-right">
+        <p className="text-3xl font-semibold leading-none text-[#2f3c4d]">{value}</p>
+        <p className="mt-1 text-sm text-[#778696]">{label}</p>
+      </div>
+    </div>
+  );
 }

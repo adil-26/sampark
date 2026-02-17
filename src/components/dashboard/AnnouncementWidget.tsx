@@ -1,10 +1,12 @@
+import { Mic } from "lucide-react";
+
 export default function AnnouncementWidget() {
-    return (
-        <div className="card">
-            <h3 className="text-sm font-semibold text-[var(--text-dark)] mb-3 flex items-center gap-2">
-                <span className="text-base">📢</span> Last announcement
-            </h3>
-            <p className="text-sm text-[var(--text-muted)]">Tomorrow is holiday!</p>
-        </div>
-    );
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-2">
+        <Mic size={15} className="text-[#93a1af]" /> Last announcement
+      </h3>
+      <p className="text-sm text-[#627486]">Tomorrow is holiday!</p>
+    </div>
+  );
 }

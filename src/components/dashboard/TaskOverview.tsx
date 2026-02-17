@@ -1,78 +1,45 @@
-"use client";
+import { ListChecks } from "lucide-react";
 
-import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-
-const data = [
-    { name: "To do", value: 83, color: "#f6c23e" },
-    { name: "In progress", value: 62, color: "#4e73df" },
-    { name: "Review", value: 70, color: "#6b46c1" },
-    { name: "Done", value: 173, color: "#1cc88a" },
-    { name: "Expired", value: 137, color: "#e74a3b" },
+const rows = [
+  { label: "To do", value: 78, color: "#f0b33c" },
+  { label: "In progress", value: 61, color: "#3f8cff" },
+  { label: "Review", value: 68, color: "#a53ac8" },
+  { label: "Done", value: 169, color: "#12b89a" },
+  { label: "Expired", value: 134, color: "#ef4d6d" },
 ];
 
 export default function TaskOverview() {
-    return (
-        <div className="card h-full">
-            <div className="flex items-center gap-2 mb-8">
-                <span className="text-gray-400">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
-                </span>
-                <h3 className="text-sm font-bold text-gray-700">All Tasks Overview</h3>
-            </div>
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-4">
+        <ListChecks size={15} className="text-[#93a1af]" /> All Tasks Overview
+      </h3>
 
-            <div className="flex flex-col items-center">
-                <div className="w-full h-48 relative">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                            <Pie
-                                data={data}
-                                innerRadius={60}
-                                outerRadius={85}
-                                paddingAngle={0}
-                                dataKey="value"
-                                strokeWidth={0}
-                                startAngle={90}
-                                endAngle={450}
-                            >
-                                {data.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.color} />
-                                ))}
-                            </Pie>
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
-
-                <div className="w-full mt-6 grid grid-cols-2 gap-x-8 gap-y-2 px-4">
-                    {data.map((item) => (
-                        <div key={item.name} className="flex items-center justify-between text-[11px]">
-                            <div className="flex items-center gap-2">
-                                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: item.color }} />
-                                <span className="text-gray-500">{item.name}</span>
-                            </div>
-                            <span className="text-gray-800 font-bold">{item.value}</span>
-                        </div>
-                    ))}
-                </div>
-            </div>
-
-            <div className="mt-8 pt-6 border-t border-[#eaecf4] flex gap-6 text-[11px]">
-                <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 border border-red-400 text-red-400 rounded-full flex items-center justify-center text-[8px] font-bold">!</span>
-                    <span className="text-red-400 font-bold">18</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                    <span className="w-3.5 h-3.5 border border-red-300 text-red-300 rounded-full flex items-center justify-center text-[8px] font-bold">!</span>
-                    <span className="text-red-300 font-bold">29</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-green-500 font-bold">
-                    <span className="text-[10px]">↑</span>
-                    <span>40</span>
-                </div>
-                <div className="flex items-center gap-1.5 text-gray-300 font-bold">
-                    <span className="text-[10px]">↓</span>
-                    <span>29</span>
-                </div>
-            </div>
+      <div className="grid grid-cols-[160px_1fr] gap-3">
+        <div className="flex items-center justify-center">
+          <svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="75" cy="75" r="45" stroke="#eceff4" strokeWidth="8" />
+            <circle cx="75" cy="75" r="45" stroke="#12b89a" strokeWidth="8" strokeDasharray="110 80" transform="rotate(-90 75 75)" />
+            <circle cx="75" cy="75" r="45" stroke="#f0b33c" strokeWidth="8" strokeDasharray="30 160" transform="rotate(30 75 75)" />
+            <circle cx="75" cy="75" r="45" stroke="#a53ac8" strokeWidth="8" strokeDasharray="34 156" transform="rotate(80 75 75)" />
+            <circle cx="75" cy="75" r="45" stroke="#3f8cff" strokeWidth="8" strokeDasharray="32 158" transform="rotate(120 75 75)" />
+          </svg>
         </div>
-    );
+
+        <div className="space-y-2 self-center">
+          {rows.map((row) => (
+            <div key={row.label} className="flex items-center justify-between text-sm">
+              <div className="flex items-center gap-2 text-[#617284]">
+                <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ backgroundColor: row.color }} />
+                {row.label}
+              </div>
+              <span style={{ color: row.color }} className="font-semibold">
+                {row.value}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 }

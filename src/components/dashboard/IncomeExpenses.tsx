@@ -1,81 +1,42 @@
-"use client";
-
-import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-
-const thisYearData = [
-    { name: "Income", value: 21370, color: "#1cc88a" },
-    { name: "Expense", value: 6120, color: "#e74a3b" },
-];
+import { Clock3 } from "lucide-react";
 
 export default function IncomeExpenses() {
-    return (
-        <div className="card h-full">
-            <div className="flex items-center gap-2 mb-6">
-                <span className="text-gray-400">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
-                </span>
-                <h3 className="text-sm font-bold text-gray-700">Income vs Expenses</h3>
-            </div>
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-4">
+        <Clock3 size={15} className="text-[#93a1af]" /> Income vs Expenses
+      </h3>
 
-            <div className="flex items-center gap-4 py-2">
-                <div className="w-32 h-32 relative">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                            <Pie
-                                data={thisYearData}
-                                innerRadius={35}
-                                outerRadius={50}
-                                paddingAngle={0}
-                                dataKey="value"
-                                strokeWidth={0}
-                            >
-                                {thisYearData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={entry.color} />
-                                ))}
-                            </Pie>
-                        </PieChart>
-                    </ResponsiveContainer>
-                </div>
-
-                <div className="flex-1 space-y-4">
-                    <div>
-                        <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider mb-1">This Year</p>
-                        <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#1cc88a]" />
-                            <span className="text-[13px] font-bold text-gray-700">$21,370.00</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="w-2 h-2 rounded-full bg-[#e74a3b]" />
-                            <span className="text-[13px] font-bold text-gray-700">$6,120.00</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div className="mt-6 pt-6 border-t border-[#eaecf4]">
-                <p className="text-[10px] text-gray-400 uppercase font-bold tracking-wider mb-2">Last Year</p>
-                <div className="flex items-center gap-6">
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#1cc88a]" />
-                        <span className="text-[11px] text-gray-500">$0.00</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-[#e74a3b]" />
-                        <span className="text-[11px] text-gray-500">$3,100.00</span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="mt-8">
-                <p className="text-[10px] text-gray-400 font-bold mb-2">This Year</p>
-                <div className="w-full h-16 relative">
-                    {/* Visual placeholder for the area chart beneath */}
-                    <svg width="100%" height="100%" viewBox="0 0 100 30">
-                        <path d="M0 25 L 10 22 L 20 28 L 30 20 L 40 24 L 50 15 L 60 22 L 70 12 L 80 18 L 90 8 L 100 15 L 100 30 L 0 30 Z" fill="#1cc88a10" />
-                        <path d="M0 25 L 10 22 L 20 28 L 30 20 L 40 24 L 50 15 L 60 22 L 70 12 L 80 18 L 90 8 L 100 15" fill="none" stroke="#1cc88a30" strokeWidth="0.5" />
-                    </svg>
-                </div>
-            </div>
+      <div className="grid grid-cols-[190px_1fr] gap-4">
+        <div className="flex items-center justify-center">
+          <svg width="170" height="170" viewBox="0 0 170 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="85" cy="85" r="58" stroke="#e7edf3" strokeWidth="10" />
+            <circle cx="85" cy="85" r="58" stroke="#22b88a" strokeWidth="10" strokeDasharray="250 120" transform="rotate(-90 85 85)" />
+            <circle cx="85" cy="85" r="58" stroke="#ef3d7a" strokeWidth="10" strokeDasharray="120 250" transform="rotate(60 85 85)" />
+          </svg>
         </div>
-    );
+
+        <div className="space-y-4 text-sm text-[#617284]">
+          <div>
+            <p className="mb-1 text-[15px]">This Year</p>
+            <p><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#22b88a]" />$17,830.00</p>
+            <p><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#ef3d7a]" />$7,420.00</p>
+          </div>
+          <div>
+            <p className="mb-1 text-[15px]">Last Year</p>
+            <p><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#22b88a]" />$0.00</p>
+            <p><span className="mr-2 inline-block h-2 w-2 rounded-full bg-[#ef3d7a]" />$1,700.00</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="mt-4 text-sm text-[#7f8d9c]">
+        <p>This Year</p>
+        <svg className="mt-1" width="100%" height="42" viewBox="0 0 360 42" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M0 8C20 8 20 32 42 32H360" stroke="#ef3d7a" strokeWidth="2" />
+          <path d="M0 2C18 2 22 32 45 32H360" stroke="#22b88a" strokeWidth="2" />
+        </svg>
+      </div>
+    </div>
+  );
 }

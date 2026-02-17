@@ -1,55 +1,29 @@
+import { CalendarDays, Lock, LockOpen } from "lucide-react";
+
+const events = [
+  { title: "Women in Leadership Forum", time: "Sat, March 14, 12:18:00 pm - 01:08:00 pm", locked: false },
+  { title: "Customer Appreciation Day", time: "Sun, March 15, 06:59:00 am - 08:09:00 am", locked: false },
+  { title: "Sales Training Workshop", time: "Sun, March 15, 06:33:00 am - 07:53:00 am", locked: false },
+  { title: "Health and Wellness Fair", time: "Tue, March 17, 08:46:00 pm - 10:16:00 pm", locked: true },
+];
+
 export default function EventsList() {
-    const events = [
-        {
-            title: "Company Anniversary Celebration",
-            time: "Today, 01:10:00 am – 02:30:00 am",
-            icon: "🎉",
-            color: "#f6c23e",
-        },
-        {
-            title: "nirva",
-            time: "Wed, February 11, 01:00:00 am – Fri, February 27, 01:00:00 am",
-            icon: "📌",
-            color: "#1cc88a",
-        },
-        {
-            title: "Industry Panel Discussion",
-            time: "Sat, February 14, 07:59:00 pm – 09:39:00 pm",
-            icon: "🔒",
-            color: "#4e73df",
-        },
-        {
-            title: "Leadership Summit",
-            time: "Mon, February 23, 05:37:00 am – 06:47:00 am",
-            icon: "🔒",
-            color: "#e74a3b",
-        },
-    ];
-
-    return (
-        <div className="card">
-            <h3 className="text-sm font-semibold text-[var(--text-dark)] mb-4 flex items-center gap-2">
-                <span className="text-base">📅</span> Events
-            </h3>
-
-            <div className="space-y-3">
-                {events.map((event, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                        <span
-                            className="text-lg mt-0.5"
-                            style={{ filter: `hue-rotate(${i * 60}deg)` }}
-                        >
-                            {event.icon}
-                        </span>
-                        <div>
-                            <p className="text-sm font-medium text-[var(--primary)] hover:underline cursor-pointer">
-                                {event.title}
-                            </p>
-                            <p className="text-xs text-[var(--text-muted)]">{event.time}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-3">
+        <CalendarDays size={15} className="text-[#93a1af]" /> Events
+      </h3>
+      <div className="space-y-3 border-b border-[var(--border)] pb-3">
+        {events.map((event) => (
+          <div key={event.title} className="text-sm">
+            <p className="flex items-center gap-1 text-[#557083]">
+              {event.locked ? <Lock size={12} /> : <LockOpen size={12} />} {event.title}
+            </p>
+            <p className="text-[#7e8ea0]">{event.time}</p>
+          </div>
+        ))}
+      </div>
+      <button className="mt-3 w-full rounded border border-[var(--border)] py-2 text-sm text-[#617284]">View on calendar</button>
+    </div>
+  );
 }

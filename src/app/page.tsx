@@ -1,6 +1,6 @@
 "use client";
 
-import { ListChecks, CalendarDays, AlertCircle } from "lucide-react";
+import { ListChecks, CalendarDays, Compass, FileText, StickyNote } from "lucide-react";
 import ClockWidget from "@/components/dashboard/ClockWidget";
 import StatCard from "@/components/dashboard/StatCard";
 import ProjectsOverview from "@/components/dashboard/ProjectsOverview";
@@ -14,87 +14,94 @@ import EventsList from "@/components/dashboard/EventsList";
 import TodoWidget from "@/components/dashboard/TodoWidget";
 import AnnouncementWidget from "@/components/dashboard/AnnouncementWidget";
 
+function OpenProjectsWidget() {
+  const rows = [
+    { name: "Online Course Creation and Launch", pct: 0 },
+    { name: "Social Media Influencer Collaboration", pct: 0 },
+    { name: "Virtual Reality Experience Design", pct: 20 },
+    { name: "Market Research and Analysis", pct: 27 },
+    { name: "Content Writing and Blogging", pct: 29 },
+  ];
+
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-3">
+        <FileText size={15} className="text-[#93a1af]" /> Open Projects
+      </h3>
+      <div className="space-y-2">
+        {rows.map((row) => (
+          <div key={row.name}>
+            <div className="mb-1 flex items-center justify-between text-sm text-[#607183]">
+              <span>{row.name}</span>
+              <span>{row.pct}%</span>
+            </div>
+            <div className="h-1.5 rounded bg-[#e7edf3]">
+              <div className="h-1.5 rounded bg-[#273747]" style={{ width: `${row.pct}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MyTasksWidget() {
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-3">My Tasks</h3>
+      <div className="h-24 rounded border border-[var(--border)] bg-[#fafbfd]" />
+    </div>
+  );
+}
+
+function StickyNoteWidget() {
+  return (
+    <div className="card p-0">
+      <h3 className="section-title border-b border-[var(--border)] px-4 py-3">
+        <StickyNote size={15} className="text-[#93a1af]" /> Sticky Note (Private)
+      </h3>
+      <div className="min-h-[110px] bg-[#f5efaa] px-4 py-3 text-sm text-[#46586c]">My quick notes here...</div>
+    </div>
+  );
+}
+
 export default function DashboardPage() {
   return (
-    <div className="space-y-5">
-      {/* Top stat cards row */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5" style={{ animationDelay: "0.1s" }}>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.05s" }}>
-          <ClockWidget />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.1s" }}>
-          <StatCard
-            icon={ListChecks}
-            value={50}
-            label="My open tasks"
-            color="#4e73df"
-            bgGradient="bg-gradient-to-br from-blue-500 to-blue-600"
-          />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.15s" }}>
-          <StatCard
-            icon={CalendarDays}
-            value={1}
-            label="Events today"
-            color="#1cc88a"
-            bgGradient="bg-gradient-to-br from-green-500 to-green-600"
-          />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.2s" }}>
-          <StatCard
-            icon={AlertCircle}
-            value="$6,396.00"
-            label="Due"
-            color="#e74a3b"
-            bgGradient="bg-gradient-to-br from-red-400 to-red-500"
-          />
-        </div>
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-4">
+        <ClockWidget />
+        <StatCard icon={ListChecks} value={46} label="My open tasks" iconBgClass="bg-[#3f9df5]" />
+        <StatCard icon={CalendarDays} value={1} label="Events today" iconBgClass="bg-[#646d81]" />
+        <StatCard icon={Compass} value="$8,616.00" label="Due" iconBgClass="bg-[#ef3d7a]" />
       </div>
 
-      {/* Middle row - Projects, Invoice, Income */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.25s" }}>
-          <ProjectsOverview />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.3s" }}>
-          <InvoiceOverview />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.35s" }}>
-          <IncomeExpenses />
-        </div>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <ProjectsOverview />
+        <InvoiceOverview />
+        <IncomeExpenses />
       </div>
 
-      {/* Tasks, Team, Tickets row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.4s" }}>
-          <TaskOverview />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.45s" }}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+        <TaskOverview />
+        <div className="space-y-4">
           <TeamMembers />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.5s" }}>
-          <TicketStatus />
-        </div>
-      </div>
-
-      {/* Announcement */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2">
           <AnnouncementWidget />
         </div>
+        <TicketStatus />
       </div>
 
-      {/* Bottom row - Timeline, Events, Todo */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.55s" }}>
-          <ProjectTimeline />
-        </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.6s" }}>
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.25fr_1.25fr_1.1fr]">
+        <ProjectTimeline />
+        <div className="space-y-4">
           <EventsList />
+          <OpenProjectsWidget />
         </div>
-        <div className="animate-fade-in-up" style={{ animationDelay: "0.65s" }}>
-          <TodoWidget />
-        </div>
+        <TodoWidget />
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_1fr]">
+        <MyTasksWidget />
+        <StickyNoteWidget />
       </div>
     </div>
   );

@@ -1,64 +1,46 @@
+import { Clock3 } from "lucide-react";
+
+const items = [
+  {
+    user: "Sara Ann",
+    time: "Today at 01:12:46 pm",
+    task: "Task: #3425 - Implement product zoom and gallery",
+    status: "Status: Review -> Done",
+    project: "Project: Product Photography and Cataloging",
+  },
+  {
+    user: "Sara Ann",
+    time: "Today at 01:12:36 pm",
+    task: "Task: #3419 - Create product categories and tags",
+    status: "Status: To do -> In progress",
+    project: "Project: Product Photography and Cataloging",
+  },
+  {
+    user: "smapark",
+    time: "Today at 01:11:47 pm",
+    task: "Task: #3281 - Create database schema for app",
+    status: "Status: Review -> Done",
+    project: "Project: Mobile App Development",
+  },
+];
+
 export default function ProjectTimeline() {
-    const timelineItems = [
-        {
-            user: "John Doe",
-            time: "Today at 05:30:08 pm",
-            action: "Updated",
-            task: "Task: #3508 - Manage website comments and spam",
-            status: "Status: Done → To do",
-            project: "Project: Website Maintenance and Updates",
-            color: "#e74a3b",
-        },
-        {
-            user: "John Doe",
-            time: "Today at 05:30:06 pm",
-            action: "Updated",
-            task: "Task: #3508 - Manage website comments and spam",
-            status: "Status: In progress → Done",
-            project: "Project: Website Maintenance and Updates",
-            color: "#f6c23e",
-        },
-    ];
-
-    return (
-        <div className="card">
-            <h3 className="text-sm font-semibold text-[var(--text-dark)] mb-4 flex items-center gap-2">
-                <span className="text-base">🕐</span> Project Timeline
-            </h3>
-
-            <div className="space-y-4">
-                {timelineItems.map((item, i) => (
-                    <div key={i} className="flex gap-3">
-                        <div className="flex flex-col items-center">
-                            <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center">
-                                <span className="text-white font-semibold text-xs">JD</span>
-                            </div>
-                            {i < timelineItems.length - 1 && (
-                                <div className="w-0.5 flex-1 bg-gray-200 mt-1" />
-                            )}
-                        </div>
-                        <div className="flex-1 pb-4">
-                            <div className="flex items-center gap-2 mb-1">
-                                <span className="text-sm font-semibold text-[var(--text-dark)]">
-                                    {item.user}
-                                </span>
-                                <span className="text-xs text-[var(--text-muted)]">{item.time}</span>
-                            </div>
-                            <div className="flex items-center gap-2 mb-1">
-                                <span
-                                    className="text-xs px-2 py-0.5 rounded font-medium text-white"
-                                    style={{ backgroundColor: item.color }}
-                                >
-                                    {item.action}
-                                </span>
-                                <span className="text-xs text-[var(--text-muted)]">{item.task}</span>
-                            </div>
-                            <p className="text-xs text-[var(--text-muted)]">• {item.status}</p>
-                            <p className="text-xs text-[var(--text-muted)] mt-1">{item.project}</p>
-                        </div>
-                    </div>
-                ))}
-            </div>
-        </div>
-    );
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-3">
+        <Clock3 size={15} className="text-[#93a1af]" /> Project Timeline
+      </h3>
+      <div className="max-h-[540px] space-y-4 overflow-y-auto pr-1">
+        {items.map((item) => (
+          <div key={item.task} className="border-b border-[var(--border)] pb-3 last:border-0">
+            <p className="text-sm text-[#516276]"><span className="font-semibold">{item.user}</span> <span className="text-[#96a5b4]">{item.time}</span></p>
+            <p className="mt-1 text-sm text-[#5b6c7f]">{item.task}</p>
+            <p className="text-sm text-[#5b6c7f]">{item.status}</p>
+            <p className="text-sm text-[#5b6c7f]">{item.project}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
 }
+

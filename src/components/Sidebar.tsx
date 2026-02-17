@@ -23,17 +23,15 @@ import {
   BarChart3,
   Settings,
   ChevronDown,
-  CircleDot
 } from "lucide-react";
-import { useState } from "react";
 
-interface NavItem {
+type NavItem = {
   label: string;
   href: string;
   icon: React.ElementType;
   badge?: number;
-  children?: { label: string; href: string }[];
-}
+  children?: Array<{ label: string; href: string }>;
+};
 
 const navItems: NavItem[] = [
   { label: "Dashboard", href: "/", icon: LayoutDashboard },
@@ -45,27 +43,23 @@ const navItems: NavItem[] = [
   { label: "Subscriptions", href: "/subscriptions", icon: CreditCard },
   {
     label: "Sales",
-    href: "#",
+    href: "/sales/invoices",
     icon: ShoppingCart,
     children: [
       { label: "Invoices", href: "/sales/invoices" },
+      { label: "Orders list", href: "/sales/orders-list" },
+      { label: "Store", href: "/sales/store" },
       { label: "Payments", href: "/sales/payments" },
+      { label: "Items", href: "/sales/items" },
+      { label: "Contracts", href: "/sales/contracts" },
     ],
   },
   { label: "Estimates", href: "/estimates", icon: FileText },
   { label: "Proposals", href: "/proposals", icon: FileBarChart },
   { label: "Notes", href: "/notes", icon: StickyNote },
   { label: "Messages", href: "/messages", icon: MessageSquare },
-  {
-    label: "Team",
-    href: "#",
-    icon: UsersRound,
-    children: [
-      { label: "Members", href: "/team/members" },
-      { label: "Attendance", href: "/team/attendance" },
-    ],
-  },
-  { label: "Tickets", href: "/tickets", icon: Ticket, badge: 20 },
+  { label: "Team", href: "/team", icon: UsersRound, children: [] },
+  { label: "Tickets", href: "/tickets", icon: Ticket, badge: 21 },
   { label: "Knowledge base", href: "/knowledge", icon: BookOpen },
   { label: "Files", href: "/files", icon: FolderOpen },
   { label: "Expenses", href: "/expenses", icon: DollarSign },
@@ -75,77 +69,49 @@ const navItems: NavItem[] = [
 
 export default function Sidebar() {
   const pathname = usePathname();
-  const [expandedItems, setExpandedItems] = useState<string[]>([]);
-
-  const toggleExpand = (label: string) => {
-    setExpandedItems((prev) =>
-      prev.includes(label)
-        ? prev.filter((i) => i !== label)
-        : [...prev, label]
-    );
-  };
 
   return (
     <aside
       style={{ width: "var(--sidebar-width)" }}
-      className="fixed left-0 top-[var(--topbar-height)] bottom-0 bg-white border-r border-[#e3e6f0] overflow-y-auto z-40"
+      className="fixed left-0 top-0 z-[60] h-screen border-r border-[#223044] bg-[var(--bg-sidebar)]"
     >
-      <nav className="py-2">
+      <div className="flex h-[var(--topbar-height)] items-center gap-2 border-b border-[#2a3648] bg-[var(--bg-sidebar-top)] px-4">
+        <div className="h-7 w-7 rounded-full bg-gradient-to-r from-[#7d33ff] to-[#0edac6]" />
+        <span className="text-3xl font-semibold tracking-wide text-[#00d0d2]">RISE</span>
+      </div>
+
+      <nav className="overflow-y-auto px-2 py-2">
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive =
-            pathname === item.href ||
-            (item.href !== "/" && pathname.startsWith(item.href) && item.href !== "#");
-          const isExpanded = expandedItems.includes(item.label);
-          const hasChildren = item.children && item.children.length > 0;
+          const isActive = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href.split("/")[1] ? `/${item.href.split("/")[1]}` : item.href);
+          const hasChildren = item.children !== undefined;
+          const expanded = hasChildren && pathname.startsWith("/sales");
 
           return (
             <div key={item.label}>
-              {hasChildren ? (
-                <div>
-                  <button
-                    onClick={() => toggleExpand(item.label)}
-                    className={`sidebar-link w-full text-left ${isActive ? 'active' : ''}`}
-                  >
-                    <Icon size={16} />
-                    <span className="flex-1">{item.label}</span>
-                    <ChevronDown
-                      size={12}
-                      className={`transition-transform duration-200 ${isExpanded ? "rotate-180" : ""
-                        }`}
-                    />
-                  </button>
-                  {isExpanded && (
-                    <div className="bg-[#f8f9fc] py-2">
-                      {item.children!.map((child) => (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          className="block pl-11 py-2 text-[0.8rem] text-gray-500 hover:text-[var(--primary)] transition-colors"
-                        >
-                          {child.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+              <Link href={item.href} className={`sidebar-link ${isActive ? "active" : ""}`}>
+                <Icon size={16} />
+                <span className="flex-1 text-sm">{item.label}</span>
+                {item.badge ? <span className="text-xs font-semibold text-[#d5deea]">{item.badge}</span> : null}
+                {hasChildren ? <ChevronDown size={12} className={`text-[#7f90a4] ${expanded ? "rotate-180" : ""}`} /> : null}
+              </Link>
+
+              {expanded && item.children && item.children.length > 0 ? (
+                <div className="ml-6 mt-1 border-l border-[#33445a] pl-3">
+                  {item.children.map((child) => {
+                    const childActive = pathname === child.href;
+                    return (
+                      <Link
+                        key={child.href}
+                        href={child.href}
+                        className={`block py-1.5 text-sm ${childActive ? "text-white" : "text-[#a5b3c3]"}`}
+                      >
+                        {child.label}
+                      </Link>
+                    );
+                  })}
                 </div>
-              ) : (
-                <Link
-                  href={item.href}
-                  className={`sidebar-link ${isActive ? 'active' : ''}`}
-                >
-                  <Icon size={16} />
-                  <span>{item.label}</span>
-                  {item.badge && (
-                    <span className="ml-auto bg-[#4e73df] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">
-                      {item.badge}
-                    </span>
-                  )}
-                  {item.label === "Sales" || item.label === "Team" ? (
-                    <ChevronDown size={12} className="ml-auto text-gray-400" />
-                  ) : null}
-                </Link>
-              )}
+              ) : null}
             </div>
           );
         })}

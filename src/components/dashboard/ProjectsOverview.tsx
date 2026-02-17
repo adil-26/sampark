@@ -1,67 +1,46 @@
-"use client";
+import { LayoutGrid, Bell } from "lucide-react";
 
-import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
-
-const data = [
-    { name: "Open", value: 25, color: "#1cc88a" },
-    { name: "Completed", value: 7, color: "#4e73df" },
-    { name: "Hold", value: 0, color: "#f6c23e" },
+const items = [
+  { label: "Open", value: 24, color: "#17b892" },
+  { label: "Completed", value: 6, color: "#ef4d6d" },
+  { label: "Hold", value: 0, color: "#f4b63a" },
 ];
 
 export default function ProjectsOverview() {
-    const total = data.reduce((a, b) => a + b.value, 0);
-    const progression = 32;
+  return (
+    <div className="card p-4">
+      <h3 className="section-title mb-4">
+        <LayoutGrid size={15} className="text-[#93a1af]" /> Projects Overview
+      </h3>
 
-    return (
-        <div className="card h-full">
-            <div className="flex items-center gap-2 mb-6">
-                <span className="text-gray-400">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                </span>
-                <h3 className="text-sm font-bold text-gray-700">Projects Overview</h3>
-            </div>
+      <div className="mb-5 grid grid-cols-3 gap-2 text-center">
+        {items.map((item) => (
+          <div key={item.label}>
+            <p className="text-3xl font-semibold" style={{ color: item.color }}>
+              {item.value}
+            </p>
+            <p className="text-sm text-[#7f8d9c]">{item.label}</p>
+          </div>
+        ))}
+      </div>
 
-            <div className="grid grid-cols-3 gap-4 mb-8 text-center">
-                <div>
-                    <p className="text-2xl font-bold text-[#1cc88a]">25</p>
-                    <p className="text-[11px] text-gray-500 uppercase tracking-tight">Open</p>
-                </div>
-                <div>
-                    <p className="text-2xl font-bold text-[#e74a3b]">7</p>
-                    <p className="text-[11px] text-gray-500 uppercase tracking-tight">Completed</p>
-                </div>
-                <div>
-                    <p className="text-2xl font-bold text-[#f6c23e]">0</p>
-                    <p className="text-[11px] text-gray-500 uppercase tracking-tight">Hold</p>
-                </div>
-            </div>
+      <div className="mb-5 rounded-full border border-[#31b08f] bg-[#f7fcfb] p-0.5">
+        <div className="h-5 w-[31%] rounded-full bg-[#9edcc9] text-center text-sm leading-5 text-[#5f7689]">Progression 31%</div>
+      </div>
 
-            <div className="relative mt-10">
-                <div className="w-full h-8 bg-[#f8f9fc] rounded-full border border-[#e3e6f0] overflow-hidden flex items-center">
-                    <div
-                        className="h-full bg-[#1cc88a50] border-r border-[#1cc88a] flex items-center justify-end pr-4"
-                        style={{ width: `${progression}%` }}
-                    >
-                        <span className="text-[11px] font-bold text-gray-600">Progression {progression}%</span>
-                    </div>
-                </div>
-            </div>
-
-            <div className="mt-12 flex items-center justify-between">
-                <div>
-                    <p className="text-3xl font-bold text-[#e74a3b]">0</p>
-                    <p className="text-[11px] text-gray-500">Reminder Today</p>
-                </div>
-                <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-red-50 flex items-center justify-center">
-                        <span className="text-red-400 text-sm">🔔</span>
-                    </div>
-                    <div>
-                        <p className="text-[11px] font-bold text-gray-700">Next reminder</p>
-                        <p className="text-[11px] text-gray-500">- aa</p>
-                    </div>
-                </div>
-            </div>
+      <div className="grid grid-cols-[1fr_2fr] items-center gap-4 border-t border-[var(--border)] pt-4">
+        <div>
+          <p className="text-3xl font-semibold text-[#ef4d6d]">0</p>
+          <p className="text-sm text-[#7f8d9c]">Reminder Today</p>
         </div>
-    );
+        <div className="flex items-center gap-2 text-sm text-[#6f8092]">
+          <Bell size={15} className="text-[#ef4d6d]" />
+          <div>
+            <p className="text-[15px]">Next reminder</p>
+            <p>28-02-2026 - Renew mydomain.com</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
 }
