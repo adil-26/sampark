@@ -1,32 +1,97 @@
 "use client";
 
-import Image from "next/image";
-import { Search, Filter, PlusCircle, Tag, Upload } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Search, Filter, PlusCircle, Tag, Upload, Trash2 } from "lucide-react";
+import type { Lead, LeadStatus } from "@/lib/types";
 
-type Lead = {
+const STATUS_OPTIONS: LeadStatus[] = ["New", "Negotiation", "Discussion", "Qualified", "Won", "Lost"];
+
+const statusClass: Record<LeadStatus, string> = {
+  New: "bg-[#f1b61f] text-white",
+  Negotiation: "bg-[#c696ef] text-white",
+  Discussion: "bg-[#28c3bf] text-white",
+  Qualified: "bg-[#3ca0db] text-white",
+  Won: "bg-[#79c64b] text-white",
+  Lost: "bg-[#ef4d6d] text-white",
+};
+
+type LeadForm = {
   name: string;
   contact: string;
   phone: string;
   owner: string;
-  createdAt: string;
-  status: { label: string; className: string };
-  label?: { label: string; className: string };
+  label: string;
+  status: LeadStatus;
 };
 
-const leads: Lead[] = [
-  { name: "Rice-Wolf", contact: "Luciano Schaefer", phone: "+1 (978) 734-9460\n(520) 897-7509", owner: "Sara Ann", createdAt: "16-02-2026 12:00:00 am", status: { label: "Lost", className: "bg-[#ef4d6d] text-white" } },
-  { name: "Casper-Altenwerth", contact: "Reid Wisoky", phone: "(657) 269-5760\n(928) 697-8440", owner: "smapark", createdAt: "15-02-2026 12:00:00 am", status: { label: "New", className: "bg-[#f1b61f] text-white" } },
-  { name: "Schaefer, Bayer and Balistreri", contact: "Shaylee Lockman", phone: "+1-713-354-9763\n+1-270-363-1611", owner: "Richard Gray", createdAt: "15-02-2026 12:00:00 am", status: { label: "Negotiation", className: "bg-[#c696ef] text-white" } },
-  { name: "Sandra Waters", contact: "Sandra Waters", phone: "(580) 287-2884\n+17796269247", owner: "Richard Gray", createdAt: "15-02-2026 12:00:00 am", status: { label: "Negotiation", className: "bg-[#c696ef] text-white" } },
-  { name: "Abshire-Armstrong", contact: "Sterling Kertzmann", phone: "1-559-274-0851\n+1.720.644.3711", owner: "Sara Ann", createdAt: "14-02-2026 12:00:00 am", status: { label: "Discussion", className: "bg-[#28c3bf] text-white" }, label: { label: "Call this week", className: "bg-[#b62dc1] text-white" } },
-  { name: "Thiel, Batz and Homenick", contact: "Maci Adams", phone: "1-219-687-1393\n1-641-756-4100", owner: "smapark", createdAt: "14-02-2026 12:00:00 am", status: { label: "Qualified", className: "bg-[#3ca0db] text-white" } },
-  { name: "Catalina Kozey", contact: "Catalina Kozey", phone: "1-724-255-9814\n(956) 835-0809", owner: "Michael Wood", createdAt: "14-02-2026 12:00:00 am", status: { label: "New", className: "bg-[#f1b61f] text-white" } },
-  { name: "Rosemary Muller", contact: "Rosemary Muller", phone: "+1-689-520-5081\n+1-458-615-9110", owner: "Mark Thomas", createdAt: "12-02-2026 12:00:00 am", status: { label: "Discussion", className: "bg-[#28c3bf] text-white" } },
-  { name: "McLaughlin LLC", contact: "Zane Schmeler", phone: "+1 (714) 757-4255\n352-265-1100", owner: "Sara Ann", createdAt: "12-02-2026 12:00:00 am", status: { label: "New", className: "bg-[#f1b61f] text-white" } },
-  { name: "Lynch-Quigley", contact: "Grayce Skiles", phone: "+18609858853\n(423) 472-0784", owner: "smapark", createdAt: "12-02-2026 12:00:00 am", status: { label: "Won", className: "bg-[#79c64b] text-white" } },
-];
+const initialForm: LeadForm = {
+  name: "",
+  contact: "",
+  phone: "",
+  owner: "",
+  label: "",
+  status: "New",
+};
 
 export default function LeadsTable() {
+  const [leads, setLeads] = useState<Lead[]>([]);
+  const [search, setSearch] = useState("");
+  const [form, setForm] = useState<LeadForm>(initialForm);
+  const [showAdd, setShowAdd] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      void (async () => {
+        const res = await fetch("/api/leads", { cache: "no-store" });
+        const data = (await res.json()) as Lead[];
+        setLeads(data);
+      })();
+    }, 0);
+    return () => clearTimeout(timer);
+  }, []);
+
+  async function addLead() {
+    if (!form.name || !form.contact || !form.owner) return;
+    setSaving(true);
+    const res = await fetch("/api/leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(form),
+    });
+    setSaving(false);
+    if (!res.ok) return;
+    const created = (await res.json()) as Lead;
+    setLeads((prev) => [created, ...prev]);
+    setForm(initialForm);
+    setShowAdd(false);
+  }
+
+  async function updateLeadStatus(id: string, status: LeadStatus) {
+    const res = await fetch(`/api/leads/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (!res.ok) return;
+    const updated = (await res.json()) as Lead;
+    setLeads((prev) => prev.map((item) => (item.id === id ? updated : item)));
+  }
+
+  async function deleteLead(id: string) {
+    const res = await fetch(`/api/leads/${id}`, { method: "DELETE" });
+    if (!res.ok) return;
+    setLeads((prev) => prev.filter((item) => item.id !== id));
+  }
+
+  const filteredLeads = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return leads;
+    return leads.filter((lead) =>
+      `${lead.name} ${lead.contact} ${lead.owner} ${lead.status} ${lead.phone} ${lead.label}`.toLowerCase().includes(q),
+    );
+  }, [leads, search]);
+
   return (
     <div className="card p-3">
       <div className="mb-3 flex items-center justify-between">
@@ -35,16 +100,87 @@ export default function LeadsTable() {
           <button className="text-[#6b7c8f]">Kanban</button>
         </div>
         <div className="flex gap-2 text-sm">
-          <button className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-3 py-1.5 text-[#607183]"><Tag size={14} />Manage labels</button>
-          <button className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-3 py-1.5 text-[#607183]"><Upload size={14} />Import leads</button>
-          <button className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-3 py-1.5 text-[#607183]"><PlusCircle size={14} />Add lead</button>
+          <button className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-3 py-1.5 text-[#607183]">
+            <Tag size={14} />Manage labels
+          </button>
+          <button className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-3 py-1.5 text-[#607183]">
+            <Upload size={14} />Import leads
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowAdd((prev) => !prev)}
+            className="inline-flex items-center gap-1 rounded border border-[var(--border)] px-3 py-1.5 text-[#607183]"
+          >
+            <PlusCircle size={14} />Add lead
+          </button>
         </div>
       </div>
 
+      {showAdd ? (
+        <div className="mb-3 grid grid-cols-1 gap-2 rounded border border-[var(--border)] p-3 text-sm md:grid-cols-6">
+          <input
+            className="rounded border border-[var(--border)] px-2 py-1.5"
+            placeholder="Company"
+            value={form.name}
+            onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
+          />
+          <input
+            className="rounded border border-[var(--border)] px-2 py-1.5"
+            placeholder="Contact"
+            value={form.contact}
+            onChange={(e) => setForm((prev) => ({ ...prev, contact: e.target.value }))}
+          />
+          <input
+            className="rounded border border-[var(--border)] px-2 py-1.5"
+            placeholder="Phone"
+            value={form.phone}
+            onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
+          />
+          <input
+            className="rounded border border-[var(--border)] px-2 py-1.5"
+            placeholder="Owner"
+            value={form.owner}
+            onChange={(e) => setForm((prev) => ({ ...prev, owner: e.target.value }))}
+          />
+          <select
+            className="rounded border border-[var(--border)] px-2 py-1.5"
+            value={form.status}
+            onChange={(e) => setForm((prev) => ({ ...prev, status: e.target.value as LeadStatus }))}
+          >
+            {STATUS_OPTIONS.map((status) => (
+              <option key={status} value={status}>
+                {status}
+              </option>
+            ))}
+          </select>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void addLead()}
+              disabled={saving}
+              className="rounded bg-[#334457] px-3 py-1.5 text-white disabled:opacity-60"
+            >
+              {saving ? "Saving..." : "Save"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowAdd(false)}
+              className="rounded border border-[var(--border)] px-3 py-1.5"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : null}
+
       <div className="mb-3 flex items-center justify-between rounded border border-[var(--border)] p-2 text-sm text-[#607183]">
         <div className="flex items-center gap-2">
-          <button className="rounded border border-[var(--border)] px-3 py-1"><Filter size={14} className="inline" /> Filters</button>
-          <button className="rounded border border-[var(--border)] p-1"><PlusCircle size={14} /></button>
+          <button className="rounded border border-[var(--border)] px-3 py-1">
+            <Filter size={14} className="inline" /> Filters
+          </button>
+          <button className="rounded border border-[var(--border)] p-1">
+            <PlusCircle size={14} />
+          </button>
           <button className="rounded-full border border-[var(--border)] px-3 py-1">50%</button>
           <button className="rounded-full border border-[var(--border)] px-3 py-1">90%</button>
         </div>
@@ -53,7 +189,12 @@ export default function LeadsTable() {
           <button>Print</button>
           <div className="relative">
             <Search size={14} className="absolute left-2 top-2 text-[#93a2b4]" />
-            <input className="rounded border border-[var(--border)] py-1.5 pl-7 pr-3" placeholder="Search" />
+            <input
+              className="rounded border border-[var(--border)] py-1.5 pl-7 pr-3"
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
         </div>
       </div>
@@ -69,30 +210,43 @@ export default function LeadsTable() {
               <th className="table-head py-2 text-left">Labels</th>
               <th className="table-head py-2 text-left">Created at</th>
               <th className="table-head py-2 text-left">Status</th>
-              <th className="table-head py-2" />
+              <th className="table-head py-2 text-right">Action</th>
             </tr>
           </thead>
           <tbody>
-            {leads.map((lead) => (
-              <tr key={lead.name} className="border-t border-[var(--border)]">
+            {filteredLeads.map((lead) => (
+              <tr key={lead.id} className="border-t border-[var(--border)]">
                 <td className="table-cell py-2">{lead.name}</td>
-                <td className="table-cell py-2">
-                  <div className="flex items-center gap-2">
-                    <Image src="https://i.pravatar.cc/44" alt="contact" width={22} height={22} className="rounded-full" />
-                    {lead.contact}
-                  </div>
-                </td>
+                <td className="table-cell py-2">{lead.contact}</td>
                 <td className="table-cell py-2 whitespace-pre-line">{lead.phone}</td>
+                <td className="table-cell py-2">{lead.owner}</td>
                 <td className="table-cell py-2">
-                  <div className="flex items-center gap-2">
-                    <Image src="https://i.pravatar.cc/45" alt="owner" width={22} height={22} className="rounded-full" />
-                    {lead.owner}
-                  </div>
+                  {lead.label ? <span className="rounded bg-[#b62dc1] px-2 py-0.5 text-[11px] text-white">{lead.label}</span> : ""}
                 </td>
-                <td className="table-cell py-2">{lead.label ? <span className={`rounded px-2 py-0.5 text-[11px] ${lead.label.className}`}>{lead.label.label}</span> : ""}</td>
-                <td className="table-cell py-2">{lead.createdAt}</td>
-                <td className="table-cell py-2"><span className={`rounded px-2 py-0.5 text-[11px] ${lead.status.className}`}>{lead.status.label}</span></td>
-                <td className="py-2 text-right text-[#9ba9b8]">o o x</td>
+                <td className="table-cell py-2">{new Date(lead.createdAt).toLocaleString()}</td>
+                <td className="table-cell py-2">
+                  <select
+                    value={lead.status}
+                    onChange={(e) => void updateLeadStatus(lead.id, e.target.value as LeadStatus)}
+                    className={`rounded px-2 py-0.5 text-[11px] ${statusClass[lead.status]}`}
+                  >
+                    {STATUS_OPTIONS.map((status) => (
+                      <option key={status} value={status} className="text-black">
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </td>
+                <td className="py-2 text-right">
+                  <button
+                    type="button"
+                    onClick={() => void deleteLead(lead.id)}
+                    className="rounded border border-[var(--border)] p-1 text-[#9ba9b8] hover:text-[#ef4d6d]"
+                    aria-label={`Delete ${lead.name}`}
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
@@ -100,17 +254,8 @@ export default function LeadsTable() {
       </div>
 
       <div className="mt-3 flex items-center justify-between text-sm text-[#718194]">
-        <div className="flex items-center gap-2">
-          <select className="rounded border border-[var(--border)] px-2 py-1"><option>10</option></select>
-          <span>1-10 / 100</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <button>{"<"}</button>
-          <button className="rounded border border-[var(--border)] px-2">1</button>
-          <button>2</button><button>3</button><button>4</button><button>5</button><button>...</button><button>10</button><button>{">"}</button>
-        </div>
+        <div>{filteredLeads.length} lead(s)</div>
       </div>
     </div>
   );
 }
-

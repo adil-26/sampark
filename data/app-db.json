@@ -1,0 +1,72 @@
+{
+  "leads": [
+    {
+      "id": "lead_1",
+      "name": "Rice-Wolf",
+      "contact": "Luciano Schaefer",
+      "phone": "+1 (978) 734-9460",
+      "owner": "Sara Ann",
+      "createdAt": "2026-02-16T00:00:00.000Z",
+      "status": "Lost",
+      "label": ""
+    },
+    {
+      "id": "lead_2",
+      "name": "Casper-Altenwerth",
+      "contact": "Reid Wisoky",
+      "phone": "(657) 269-5760",
+      "owner": "smapark",
+      "createdAt": "2026-02-15T00:00:00.000Z",
+      "status": "New",
+      "label": ""
+    },
+    {
+      "id": "lead_3",
+      "name": "Abshire-Armstrong",
+      "contact": "Sterling Kertzmann",
+      "phone": "1-559-274-0851",
+      "owner": "Sara Ann",
+      "createdAt": "2026-02-14T00:00:00.000Z",
+      "status": "Discussion",
+      "label": "Call this week"
+    }
+  ],
+  "dashboards": [
+    {
+      "id": "executive",
+      "label": "Executive Dashboard",
+      "openTasks": 46,
+      "events": 1,
+      "due": "$8,616.00",
+      "graphType": "donut",
+      "ticketColor": "#18b588"
+    },
+    {
+      "id": "sales",
+      "label": "Sales Dashboard",
+      "openTasks": 39,
+      "events": 4,
+      "due": "$12,430.00",
+      "graphType": "bar",
+      "ticketColor": "#3f8cff"
+    },
+    {
+      "id": "support",
+      "label": "Support Dashboard",
+      "openTasks": 52,
+      "events": 2,
+      "due": "$5,980.00",
+      "graphType": "area",
+      "ticketColor": "#ef4d6d"
+    },
+    {
+      "id": "projects",
+      "label": "Project Dashboard",
+      "openTasks": 61,
+      "events": 3,
+      "due": "$9,720.00",
+      "graphType": "area",
+      "ticketColor": "#f0b33c"
+    }
+  ]
+}

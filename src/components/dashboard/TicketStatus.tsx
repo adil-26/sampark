@@ -1,7 +1,6 @@
 import { Ticket } from "lucide-react";
 
 type DashboardRange = "today" | "last_7_days" | "last_30_days" | "this_month" | "this_year";
-type DashboardVariant = "executive" | "sales" | "support" | "projects";
 
 type TicketView = {
   newCount: number;
@@ -21,10 +20,10 @@ const VIEWS: Record<DashboardRange, TicketView> = {
 
 export default function TicketStatus({
   range = "this_month",
-  dashboardVariant = "executive",
+  ticketColor = "#18b588",
 }: {
   range?: DashboardRange;
-  dashboardVariant?: DashboardVariant;
+  ticketColor?: string;
 }) {
   const view = VIEWS[range];
 
@@ -70,17 +69,9 @@ export default function TicketStatus({
 
       <p className="mt-3 text-sm text-[#7f8d9c]">Ticket trend</p>
       <div className="mt-2 flex h-16 items-end gap-2">
-        {view.bars.map((h, idx) => {
-          const barColor =
-            dashboardVariant === "sales"
-              ? "#3f8cff"
-              : dashboardVariant === "support"
-                ? "#ef4d6d"
-                : dashboardVariant === "projects"
-                  ? "#f0b33c"
-                  : "#18b588";
-          return <span key={idx} className="w-2 rounded-t" style={{ height: `${h}px`, backgroundColor: barColor }} />;
-        })}
+        {view.bars.map((h, idx) => (
+          <span key={idx} className="w-2 rounded-t" style={{ height: `${h}px`, backgroundColor: ticketColor }} />
+        ))}
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 import { Clock3 } from "lucide-react";
+import type { DashboardGraphType } from "@/lib/types";
 
 type DashboardRange = "today" | "last_7_days" | "last_30_days" | "this_month" | "this_year";
-type DashboardVariant = "executive" | "sales" | "support" | "projects";
 
 type RangeData = {
   label: string;
@@ -82,10 +82,10 @@ function AreaGraph({ incomeTrend, expenseTrend }: { incomeTrend: number[]; expen
 
 export default function IncomeExpenses({
   range = "this_month",
-  dashboardVariant = "executive",
+  graphType = "donut",
 }: {
   range?: DashboardRange;
-  dashboardVariant?: DashboardVariant;
+  graphType?: DashboardGraphType;
 }) {
   const view = DATA[range];
 
@@ -97,9 +97,9 @@ export default function IncomeExpenses({
 
       <div className="grid grid-cols-[190px_1fr] gap-4">
         <div className="flex items-center justify-center">
-          {dashboardVariant === "executive" ? (
+          {graphType === "donut" ? (
             <DonutGraph income={view.income} expense={view.expense} />
-          ) : dashboardVariant === "sales" ? (
+          ) : graphType === "bar" ? (
             <BarGraph income={view.income} expense={view.expense} />
           ) : (
             <AreaGraph incomeTrend={view.incomeTrend} expenseTrend={view.expenseTrend} />
